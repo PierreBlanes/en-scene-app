@@ -1,0 +1,60 @@
+name: Publier les installateurs
+
+# Construit En scène pour Windows et Mac sur les machines de GitHub, puis les publie dans la version
+# « v<version de package.json> ». Les liens « releases/latest/download/… » mènent toujours aux derniers fichiers.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  essais:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node --test tests/*.test.mjs
+
+  construire:
+    needs: essais
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, commande: 'npx electron-builder --win nsis --x64 --publish never', fichier: 'dist/En-scene-Windows.exe' }
+          - { os: macos-latest, commande: 'npx electron-builder --mac dmg --arm64 --publish never', fichier: 'dist/En-scene-Mac.dmg' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: ${{ matrix.commande }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installateur-${{ matrix.os }}
+          path: ${{ matrix.fichier }}
+          retention-days: 7
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: installateurs, merge-multiple: true }
+      - name: Version GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if gh release view "$version" > /dev/null 2>&1; then
+            gh release upload "$version" installateurs/* --clobber
+          else
+            gh release create "$version" installateurs/* --title "En scène $version" --notes "Installateurs Windows et Mac d'En scène. Mode d'emploi : voir le README." --latest
+          fi

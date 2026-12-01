@@ -1,0 +1,53 @@
+{
+  "name": "en-scene-bureau",
+  "productName": "En scène",
+  "version": "1.0.0",
+  "description": "En scène, carnet de démarchage des lieux et de répertoire, par Pierre B.",
+  "author": "Pierre B.",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "mac": "electron-builder --mac dmg --arm64 --publish never",
+    "windows": "electron-builder --win nsis --x64 --publish never",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "build": {
+    "appId": "com.pierreb.enscene",
+    "productName": "En scène",
+    "copyright": "Pierre B.",
+    "files": [
+      "main.cjs",
+      "adresses.cjs",
+      "hors-ligne.html",
+      "icone.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "En scène",
+      "artifactName": "En-scene-Windows.${ext}"
+    },
+    "dmg": {
+      "artifactName": "En-scene-Mac.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "44.9.0",
+    "electron-builder": "26.17.0"
+  }
+}
