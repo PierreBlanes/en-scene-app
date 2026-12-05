@@ -26,7 +26,8 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
       - if: matrix.patch != ''
-        run: node -e "const f='package.json',p=require('./'+f);${{ matrix.patch }};require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+        env: { PATCH: '${{ matrix.patch }}' }
+        run: node -e 'const f="package.json",p=require("./"+f);eval(process.env.PATCH);require("fs").writeFileSync(f,JSON.stringify(p,null,2))'
       - run: npx electron-builder --mac dir --arm64 --publish never
       - name: Lancer l'app 20 secondes
         run: |
