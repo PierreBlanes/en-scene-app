@@ -50,6 +50,15 @@ jobs:
           sleep 20
           kill -0 $pid
           kill $pid
+      - name: Lancer l'app Windows 20 secondes
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist/win-unpacked -Filter *.exe | Where-Object { $_.Name -notlike 'Uninstall*' } | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { Write-Error "L'app s'est fermée, code $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4
         with:
           name: installateur-${{ matrix.os }}
