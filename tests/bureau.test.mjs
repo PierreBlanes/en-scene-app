@@ -18,3 +18,10 @@ test('la fenêtre de connexion Google s’ouvre dans l’app', () => {
   assert.equal(estConnexionGoogle('https://accounts.google.com/o/oauth2/auth'), true);
   assert.equal(estConnexionGoogle('https://monappdeconnexion.firebaseapp.com/autre'), false);
 });
+
+test('Mac : le nom de l’app est écrit en forme décomposée, sinon elle plante au lancement', () => {
+  const p = createRequire(import.meta.url)('../package.json');
+  // electron-builder nomme les « Helper » en NFD ; Electron les retrouve par CFBundleName, qui doit concorder.
+  assert.equal(p.build.mac.extendInfo.CFBundleName, p.productName.normalize('NFD'));
+  assert.equal(p.build.mac.identity, '-');
+});

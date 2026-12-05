@@ -33,6 +33,32 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
       - run: ${{ matrix.commande }}
+      # Sans signature valide, macOS dit l'app « endommagée » (puce Apple). Signature ad hoc vérifiée ici.
+      - name: Vérifier la signature Mac
+        if: runner.os == 'macOS'
+        run: |
+          app="$(find dist -maxdepth 3 -name '*.app' -type d | head -1)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -q 'Signature=adhoc'
+      # L'app doit vraiment s'ouvrir : un nom accentué mal écrit la faisait planter au lancement.
+      - name: Lancer l'app Mac 20 secondes
+        if: runner.os == 'macOS'
+        run: |
+          app="$(find dist -maxdepth 3 -name '*.app' -type d | head -1)"
+          "$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" &
+          pid=$!
+          sleep 20
+          kill -0 $pid
+          kill $pid
+      - name: Lancer l'app Windows 20 secondes
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist/win-unpacked -Filter *.exe | Where-Object { $_.Name -notlike 'Uninstall*' } | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { Write-Error "L'app s'est fermée, code $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4
         with:
           name: installateur-${{ matrix.os }}
@@ -41,6 +67,8 @@ jobs:
 
   publier:
     needs: construire
+    # Un lancement à la main depuis une autre branche construit et vérifie sans rien publier.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
