@@ -1,7 +1,7 @@
 {
   "name": "en-scene-bureau",
   "productName": "En scène",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "En scène, carnet de démarchage des lieux et de répertoire, par Pierre B.",
   "author": "Pierre B.",
   "license": "UNLICENSED",
@@ -29,8 +29,9 @@
     },
     "mac": {
       "category": "public.app-category.productivity",
-      "identity": null,
-      "target": "dmg"
+      "identity": "-",
+      "target": "dmg",
+      "hardenedRuntime": false
     },
     "win": {
       "target": "nsis"

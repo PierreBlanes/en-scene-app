@@ -11,8 +11,9 @@ Ce dépôt ne contient que cette fenêtre ; le code d'En scène reste privé.
 
 L'application n'est pas encore signée par un certificat payant :
 - Windows affiche « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
-- Mac : ouvrez le fichier .dmg, glissez En scène dans Applications, puis faites un clic droit sur l'app → « Ouvrir » la
-  première fois. Si macOS refuse encore : Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ».
+- Mac : ouvrez le fichier .dmg et glissez En scène dans Applications. Au premier lancement, macOS indique qu'il ne peut
+  pas vérifier l'app : cliquez sur « Terminé », puis ouvrez Réglages Système → Confidentialité et sécurité, descendez
+  jusqu'à « En scène a été bloqué » et cliquez sur « Ouvrir quand même » (mot de passe du Mac demandé). Une seule fois.
 
 Sur téléphone (Android, iPhone), En scène s'installe depuis le navigateur : bouton « Installer l'app » dans Chrome,
 ou Partager → « Sur l'écran d'accueil » dans Safari.
