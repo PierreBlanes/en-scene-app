@@ -40,6 +40,16 @@ jobs:
           app="$(find dist -maxdepth 3 -name '*.app' -type d | head -1)"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -q 'Signature=adhoc'
+      # L'app doit vraiment s'ouvrir : un nom accentué mal écrit la faisait planter au lancement.
+      - name: Lancer l'app Mac 20 secondes
+        if: runner.os == 'macOS'
+        run: |
+          app="$(find dist -maxdepth 3 -name '*.app' -type d | head -1)"
+          "$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" &
+          pid=$!
+          sleep 20
+          kill -0 $pid
+          kill $pid
       - uses: actions/upload-artifact@v4
         with:
           name: installateur-${{ matrix.os }}

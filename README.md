@@ -21,4 +21,6 @@ ou Partager → « Sur l'écran d'accueil » dans Safari.
 ## Construire
 
 GitHub construit les deux installateurs et les publie à chaque envoi sur `main` (`.github/workflows/publier.yml`).
-Pour une nouvelle version, augmenter `version` dans `package.json`. En local : `npm ci`, puis `npm run windows` ou `npm run mac`.
+Pour une nouvelle version, augmenter `version` dans `package.json`.
+Sur Mac, `CFBundleName` est écrit en forme décomposée (`sce\u0300ne`) : avec l'accent en un seul caractère, l'app plante au
+lancement, car Electron ne retrouve plus ses « Helper ». GitHub lance l'app 20 secondes avant toute publication. En local : `npm ci`, puis `npm run windows` ou `npm run mac`.

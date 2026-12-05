@@ -31,7 +31,10 @@
       "category": "public.app-category.productivity",
       "identity": "-",
       "target": "dmg",
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "CFBundleName": "En sce\u0300ne"
+      }
     },
     "win": {
       "target": "nsis"
