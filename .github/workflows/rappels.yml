@@ -1,0 +1,23 @@
+# Rappels « Consulter vos tâches » d'En scène : chaque heure de 6 h à 22 h (heure de Paris), GitHub demande à En scène
+# d'envoyer les rappels dus. En scène décide seul qui reçoit quoi, d'après les jours et heures choisis dans Réglages.
+# La clé RAPPELS_SECRET (réglages du dépôt → Secrets → Actions) n'ouvre que cet envoi ; sans elle, rien n'est appelé.
+name: Rappels des tâches
+
+on:
+  schedule:
+    - cron: '7 4-21 * * *' # UTC : 6 h à 22 h à Paris, en hiver comme en été
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rappels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Demander l'envoi des rappels dus
+        env:
+          CLE: ${{ secrets.RAPPELS_SECRET }}
+        run: |
+          if [ -z "$CLE" ]; then echo "RAPPELS_SECRET absente : rien à faire."; exit 0; fi
+          curl -fsS --retry 3 --retry-delay 20 --max-time 60 -H "Authorization: Bearer $CLE" https://en-scene.pierre-b.com/api/cron/rappels
